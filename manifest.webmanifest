@@ -1,0 +1,14 @@
+{
+  "name": "RepTrack 健身记录",
+  "short_name": "RepTrack",
+  "description": "简洁的个人训练计划、记录和复盘工具",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
