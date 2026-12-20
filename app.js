@@ -131,7 +131,7 @@ function parsePlanLine(line, fallbackDay = state.selectedDay) {
   if (!raw) return null;
   const weekdayMatch = raw.match(/(?:星期|周)(日|天|一|二|三|四|五|六)/);
   const weekday = weekdayMatch ? weekdayTokens[weekdayMatch[1]] : fallbackDay;
-  const supersetMatch = raw.match(/([ab])\s*$/i);
+  const supersetMatch = raw.match(/([a-z])\s*$/i);
   const superset = supersetMatch ? supersetMatch[1].toUpperCase() : '';
   const setsMatch = raw.match(/(\d+(?:\.\d+)?)\s*组/);
   const repsMatch = raw.match(/(\d+(?:\.\d+)?)\s*次/);
@@ -142,7 +142,7 @@ function parsePlanLine(line, fallbackDay = state.selectedDay) {
     .replace(/\d+(?:\.\d+)?\s*组/g, '')
     .replace(/\d+(?:\.\d+)?\s*次/g, '')
     .replace(/\d+(?:\.\d+)?\s*(?:kg|公斤|千克)/gi, '')
-    .replace(/([ab])\s*$/i, '')
+    .replace(/([a-z])\s*$/i, '')
     .replace(/[：:，,、|/]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -320,7 +320,7 @@ function renderToday() {
 function renderPlan() {
   const plans = plansForDay(state.selectedDay); const note = data.notes?.[state.selectedDay] || '';
   const planContent = groupedSupersetItems(plans).map(group => supersetFrame(group, group.items.map(renderPlanEditRow).join(''), true)).join('');
-  return `<div class="section-title plan-section-title"><h2>训练计划</h2><div class="plan-tools"><button class="ghost-button" data-action="open-plan">${icon('plus')} 添加动作</button><button class="ghost-button" data-action="open-copy-day">复制到其他日</button><button class="ghost-button" data-action="export-data">导出备份</button><button class="ghost-button" data-action="import-data">导入备份</button><button class="ghost-button danger-action" data-action="clear-day-plans" title="只删除当前星期的计划动作，历史训练记录会保留">清空当天动作</button></div></div><form class="smart-plan-card" data-form="smart-plan"><div class="smart-plan-head"><div><strong>文字识别添加计划</strong><span>一行日期，下一行一个动作，例如“周六”后写“杠铃深蹲 3组12次”</span></div><span class="smart-plan-icon">✦</span></div><div class="smart-plan-input-row"><textarea class="input text-input smart-plan-textarea" name="smartText" rows="4" placeholder="周六\n杠铃深蹲 3组12次 A\n坐姿划船 3组10次 a\n硬拉 3组8次 B" aria-label="用文字添加训练计划"></textarea><button class="primary-button" type="submit">识别并添加</button></div><p class="form-help">单独一行写星期，后面每行写一个动作和组次。行末写 A 或 B 会自动绑定对应超级组，大小写均可。</p></form><div class="day-picker">${[0, 1, 2, 3, 4, 5, 6].map(day => `<button class="day-button ${state.selectedDay === day ? 'selected' : ''}" data-action="select-day" data-day="${day}">${shortWeekday[day]}<span>${data.plans.filter(plan => plan.weekday === day).length} 个</span></button>`).join('')}</div><div class="section-title"><h2>${weekdayNames[state.selectedDay]}</h2><p>${plans.length ? '长按拖动排序 · 点击动作编辑' : '休息日'}</p></div><form class="day-note-form" data-form="day-note"><label class="form-label">训练前提醒 / 热身</label><textarea class="input note-input" name="note" rows="2" placeholder="例如：动态热身 5 分钟，肩袖激活 2 组">${escapeHtml(note)}</textarea><button class="ghost-button" type="submit">保存训练前提醒</button></form>${plans.length ? `<div class="list-card plan-sort-list" data-plan-sort-list>${planContent}</div>` : `<div class="empty-state"><div class="empty-icon">${icon('plus')}</div><strong>给这天安排动作</strong><p>添加动作后，今天页会自动生成记录表。</p></div>`}`;
+  return `<div class="section-title plan-section-title"><h2>训练计划</h2><div class="plan-tools"><button class="ghost-button" data-action="open-plan">${icon('plus')} 添加动作</button><button class="ghost-button" data-action="open-copy-day">复制到其他日</button><button class="ghost-button" data-action="export-data">导出备份</button><button class="ghost-button" data-action="import-data">导入备份</button><button class="ghost-button danger-action" data-action="clear-day-plans" title="只删除当前星期的计划动作，历史训练记录会保留">清空当天动作</button></div></div><form class="smart-plan-card" data-form="smart-plan"><div class="smart-plan-head"><div><strong>文字识别添加计划</strong><span>一行日期，下一行一个动作，例如“周六”后写“杠铃深蹲 3组12次”</span></div><span class="smart-plan-icon">✦</span></div><div class="smart-plan-input-row"><textarea class="input text-input smart-plan-textarea" name="smartText" rows="4" placeholder="周六\n杠铃深蹲 3组12次 A\n坐姿划船 3组10次 a\n硬拉 3组8次 B\n俯身飞鸟 3组12次 C" aria-label="用文字添加训练计划"></textarea><button class="primary-button" type="submit">识别并添加</button></div><p class="form-help">单独一行写星期，后面每行写一个动作和组次。行末写任意英文字母会自动绑定对应超级组，例如 A、B、C、D，大小写均可。</p></form><div class="day-picker">${[0, 1, 2, 3, 4, 5, 6].map(day => `<button class="day-button ${state.selectedDay === day ? 'selected' : ''}" data-action="select-day" data-day="${day}">${shortWeekday[day]}<span>${data.plans.filter(plan => plan.weekday === day).length} 个</span></button>`).join('')}</div><div class="section-title"><h2>${weekdayNames[state.selectedDay]}</h2><p>${plans.length ? '长按拖动排序 · 点击动作编辑' : '休息日'}</p></div><form class="day-note-form" data-form="day-note"><label class="form-label">训练前提醒 / 热身</label><textarea class="input note-input" name="note" rows="2" placeholder="例如：动态热身 5 分钟，肩袖激活 2 组">${escapeHtml(note)}</textarea><button class="ghost-button" type="submit">保存训练前提醒</button></form>${plans.length ? `<div class="list-card plan-sort-list" data-plan-sort-list>${planContent}</div>` : `<div class="empty-state"><div class="empty-icon">${icon('plus')}</div><strong>给这天安排动作</strong><p>添加动作后，今天页会自动生成记录表。</p></div>`}`;
 }
 
 function renderSessionNoteHistory() {
