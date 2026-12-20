@@ -1,4 +1,4 @@
-const CACHE = 'reptrack-pwa-v10';
+const CACHE = 'reptrack-pwa-v11';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg', './icon-180.png'];
 const LIVE_FILES = new Set(['/', '/index.html', '/styles.css', '/app.js', '/service-worker.js']);
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));

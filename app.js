@@ -1,4 +1,6 @@
 const STORAGE_KEY = 'reptrack-pwa-data-v1';
+const BACKUP_STORAGE_KEY = 'reptrack-pwa-data-backup-v1';
+const LEGACY_STORAGE_KEYS = ['reptrack-pwa-data', 'reptrack-pwa-data-v0'];
 const calendar = new Date();
 const weekdayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const shortWeekday = ['日', '一', '二', '三', '四', '五', '六'];
@@ -40,18 +42,37 @@ const starterPlans = [
   { weekday: 5, name: '哑铃肩推', targetSets: 3, targetReps: 10, defaultWeight: 15, superset: '', order: 0 }
 ].map(plan => ({ ...plan, id: uid() }));
 
-function loadData() {
+function normalizeStoredData(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return null;
+  const plans = Array.isArray(saved.plans) ? saved.plans : [];
+  const sessions = Array.isArray(saved.sessions) ? saved.sessions : [];
+  const notes = saved.notes && typeof saved.notes === 'object' && !Array.isArray(saved.notes) ? saved.notes : {};
+  const dailyPlans = saved.dailyPlans && typeof saved.dailyPlans === 'object' && !Array.isArray(saved.dailyPlans) ? saved.dailyPlans : {};
+  plans.forEach(plan => { if (plan.superset === undefined) plan.superset = ''; });
+  return { ...saved, plans, sessions, notes, dailyPlans };
+}
+function readStoredData(key) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved && Array.isArray(saved.plans) && Array.isArray(saved.sessions)) {
-      saved.notes = saved.notes && typeof saved.notes === 'object' ? saved.notes : {};
-      saved.dailyPlans = saved.dailyPlans && typeof saved.dailyPlans === 'object' && !Array.isArray(saved.dailyPlans) ? saved.dailyPlans : {};
-      saved.plans.forEach(plan => { if (plan.superset === undefined) plan.superset = ''; });
-      return saved;
-    }
-  } catch (_) { /* recover with fresh local data */ }
+    const raw = localStorage.getItem(key);
+    return raw ? normalizeStoredData(JSON.parse(raw)) : null;
+  } catch (_) { return null; }
+}
+function loadData() {
+  const saved = [STORAGE_KEY, BACKUP_STORAGE_KEY, ...LEGACY_STORAGE_KEYS].map(readStoredData).find(Boolean);
+  if (saved) {
+    try {
+      const serialized = JSON.stringify(saved);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+    } catch (_) { /* keep the in-memory copy when storage is restricted */ }
+    return saved;
+  }
   const fresh = { plans: starterPlans, sessions: [], notes: {}, dailyPlans: {} };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+  try {
+    const serialized = JSON.stringify(fresh);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+  } catch (_) { /* keep the in-memory copy when storage is restricted */ }
   return fresh;
 }
 
@@ -87,7 +108,13 @@ function openLog(date, askTimer = false) {
   render();
 }
 
-function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function persist() {
+  try {
+    const serialized = JSON.stringify(data);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+  } catch (_) { /* keep the in-memory copy when storage is restricted */ }
+}
 function longTermPlansForDate(key) {
   const weekday = fromDateKey(key).getDay();
   return data.plans.filter(plan => plan.weekday === weekday).sort((a, b) => (a.order || 0) - (b.order || 0));
